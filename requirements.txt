@@ -1,0 +1,17 @@
+# GTX 1060 = Pascal (sm_61). Since Warp 1.18 the default PyPI wheel is built with CUDA 13,
+# which needs driver >= 13.0 and Turing (sm_75)+. The CUDA 12 build still supports sm_52+,
+# so we pin the +cu12 wheel from GitHub Releases (Windows x64).
+# Elsewhere (e.g. Colab): run nvidia-smi first. Driver reports CUDA >= 13 and GPU is Turing+ ->
+# plain `warp-lang==1.19.0`. Driver reports CUDA 12.x -> the Linux +cu12 wheel from the same
+# releases page (warp_lang-1.19.0+cu12-py3-none-manylinux_2_28_x86_64.whl).
+warp-lang @ https://github.com/NVIDIA/warp/releases/download/v1.19.0/warp_lang-1.19.0+cu12-py3-none-win_amd64.whl
+numpy==2.4.6
+matplotlib==3.11.2
+pillow==13.0.0
+pytest==9.2.0
+opencv-python==5.1.0.95
+scipy==1.17.1
+# Phase 5 RL. torch from PyPI on Windows is the CPU build, which is what PPO's small MLP wants.
+gymnasium==1.4.0
+stable-baselines3==2.9.2
+torch==2.15.0
