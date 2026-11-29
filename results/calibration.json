@@ -1,0 +1,37 @@
+{
+  "drag_cd": 0.6775862339989698,
+  "restitution": 0.6502935072555154,
+  "uncalibrated": {
+    "drag_cd": 0.47,
+    "restitution": 0.75
+  },
+  "scipy": {
+    "drag_cd": 0.6530772021913529,
+    "restitution": 0.6476361005938236
+  },
+  "rmse_mm": {
+    "before": 163.1700238574495,
+    "after_warp_adam": 11.166837294481248,
+    "after_scipy": 11.381582064657945
+  },
+  "rmse_reduction_pct": 93.15631815790077,
+  "time_s": {
+    "warp_adam": 83.72004519996699,
+    "scipy_least_squares": 8.384911900036968
+  },
+  "sim_runs": {
+    "warp_adam": "2000 forward+backward",
+    "scipy": "25 forward + 12 Jacobians x 6 forward"
+  },
+  "data": [
+    "results/tracks/synthetic.csv"
+  ],
+  "synthetic": true,
+  "reality_model": {
+    "drag_cd": 0.4,
+    "restitution": "0.7 - 0.012 * impact speed",
+    "lift_cl": 0.08,
+    "bounce_vx_keep": 0.9,
+    "perspective_scale": 1.02
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "eval_params": {
+    "drag_cd": 0.6775862339989698,
+    "restitution": 0.6502935072555154
+  },
+  "eval_serves": 1000,
+  "eval_seed": 12345,
+  "success": "legal return landing in the opponent's half (0 <= x < NET_X)",
+  "trained_on_calibrated": {
+    "train": {
+      "params": "calibrated",
+      "drag_cd": 0.6775862339989698,
+      "restitution": 0.6502935072555154,
+      "timesteps": 1007616,
+      "n_envs": 6,
+      "wall_s": 2769.894155099988
+    },
+    "success_pct": 100.0,
+    "outcomes_pct": {
+      "in": 100.0
+    },
+    "mean_land_err_m_in_court": 0.6342278231000903
+  },
+  "trained_on_uncalibrated": {
+    "train": {
+      "params": "uncalibrated",
+      "drag_cd": 0.47,
+      "restitution": 0.75,
+      "timesteps": 1007616,
+      "n_envs": 6,
+      "wall_s": 2645.443831200013
+    },
+    "success_pct": 0.0,
+    "outcomes_pct": {
+      "long": 100.0
+    },
+    "mean_land_err_m_in_court": null
+  }
+}
