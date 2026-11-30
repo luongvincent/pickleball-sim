@@ -112,8 +112,21 @@ RL_R_FAIL = -1.0               # miss (second bounce / ball gets past), volley, 
 RL_OBS_POS_SCALE = 0.1         # obs = position * this (m -> ~0..1.5)
 RL_OBS_VEL_SCALE = 0.05        # obs = velocity * this (m/s -> ~-1..1)
 # PPO (SB3 defaults otherwise). The MLP policy is tiny, so it runs on the CPU.
-RL_N_ENVS = 6                  # one worker process each; 6 cores here, two runs share 12 threads
+RL_N_ENVS = 6                  # subproc backend: one worker process each (6 cores here)
+# Batched backend (rl/batch_env.py, the default). Same 12,288-step rollout as 6 x 2048, so PPO sees
+# the same amount of data per update. CPU beats GPU here up to N ~ 4096: at small N the GPU's
+# per-step sync + host copies cost more than the kernel (see results/benchmarks.json).
+RL_BATCH_N_ENVS = 96
+RL_BATCH_N_STEPS = 128
+RL_BATCH_DEVICE = "cpu"
 RL_TIMESTEPS = 1_000_000
 RL_SEED = 0
+RL_SEEDS = (0, 1, 2, 3, 4)     # batched backend: one PPO run per seed per condition, for CIs
 RL_EVAL_SERVES = 1000
 RL_EVAL_SEED = 12345           # same 1000 serves for every model
+
+# --- Benchmarks (Phase 6) ---
+BENCH_NS = (1, 64, 512, 4096)  # parallel envs
+BENCH_DEVICES = ("cpu", "cuda:0")
+BENCH_STEPS = 200              # timed control steps per (device, N), after BENCH_WARMUP untimed ones
+BENCH_WARMUP = 20              # includes the first launch, which loads/compiles the kernel

@@ -74,6 +74,52 @@ def collide_segment(x_old: wp.vec2, x: wp.vec2, v: wp.vec2,
     return x_new, v_new, hit
 
 
+@wp.func
+def physics_step(x: wp.vec2, v: wp.vec2, p_old: wp.vec2, ang_old: float, c: wp.vec3,
+                 drag_cd: float, restitution: float):
+    """Advance one env by DT. Shared by step_kernel (sim, calibration) and the RL kernel (rl/).
+
+    c is the paddle command (vx, vy, omega). Returns new ball position/velocity, paddle
+    position/angle, and 1 if the paddle touched the ball this step.
+    """
+    # --- Ball flight: gravity + quadratic drag ---
+    # sqrt(|v|^2 + eps) instead of length(v): same value, but its gradient is finite at v = 0
+    # (a dropped ball starts at rest, and length() has an undefined derivative there).
+    speed = wp.sqrt(wp.dot(v, v) + 1.0e-8)
+    a = wp.vec2(0.0, -GRAVITY) - drag_cd * DRAG_K * speed * v
+    v_new = v + a * DT
+    # Trapezoid position update: exact for constant acceleration, so drag-free flight matches
+    # the analytic parabola up to float error (plain Euler would be off by O(DT)).
+    x_new = x + 0.5 * (v + v_new) * DT
+
+    # --- Paddle kinematics: integrate the clamped velocity command, keep it inside bounds ---
+    p = p_old + wp.vec2(wp.clamp(c[0], -PADDLE_MAX_SPEED, PADDLE_MAX_SPEED),
+                        wp.clamp(c[1], -PADDLE_MAX_SPEED, PADDLE_MAX_SPEED)) * DT
+    p = wp.vec2(wp.clamp(p[0], PADDLE_X_MIN, PADDLE_X_MAX), wp.clamp(p[1], PADDLE_Y_MIN, PADDLE_Y_MAX))
+    p_vel = (p - p_old) / DT  # actual velocity after clamping, used in the contact
+    ang = ang_old + wp.clamp(c[2], -PADDLE_MAX_OMEGA, PADDLE_MAX_OMEGA) * DT
+    n_pad = wp.vec2(wp.cos(ang), wp.sin(ang))
+
+    # --- Court bounce: flip and scale vertical velocity by e (no friction, so vx is kept) ---
+    # The ball overshot to `depth` below contact height during this step. It really hit
+    # depth/|vy| ago and has been rising at e*|vy| since, so mirror it to r + e*depth.
+    # (Snapping to y = r would make the height a constant, and autodiff would lose how the
+    # bounce timing depends on the parameters.)
+    if x_new[1] < BALL_RADIUS and v_new[1] < 0.0:
+        x_new = wp.vec2(x_new[0], BALL_RADIUS + restitution * (BALL_RADIUS - x_new[1]))
+        v_new = wp.vec2(v_new[0], -restitution * v_new[1])
+
+    # --- Net: vertical segment from the ground to NET_HEIGHT at x = NET_X ---
+    net_c = wp.vec2(NET_X, 0.5 * NET_HEIGHT)
+    x_new, v_new, net_hit = collide_segment(x, x_new, v_new, net_c, net_c, wp.vec2(1.0, 0.0),
+                                            0.5 * NET_HEIGHT, wp.vec2(0.0, 0.0), NET_E)
+
+    # --- Paddle ---
+    x_new, v_new, pad_hit = collide_segment(x, x_new, v_new, p_old, p, n_pad,
+                                            PADDLE_HALF, p_vel, PADDLE_E)
+    return x_new, v_new, p, ang, pad_hit
+
+
 @wp.kernel
 def step_kernel(
     ball_x: wp.array(dtype=wp.vec2),
@@ -90,50 +136,10 @@ def step_kernel(
     hits: wp.array(dtype=int),             # paddle-contact counter per env (not differentiated)
 ):
     i = wp.tid()
-    x = ball_x[i]
-    v = ball_v[i]
-
-    # --- Ball flight: gravity + quadratic drag ---
-    # sqrt(|v|^2 + eps) instead of length(v): same value, but its gradient is finite at v = 0
-    # (a dropped ball starts at rest, and length() has an undefined derivative there).
-    speed = wp.sqrt(wp.dot(v, v) + 1.0e-8)
-    a = wp.vec2(0.0, -GRAVITY) - drag_cd[0] * DRAG_K * speed * v
-    v_new = v + a * DT
-    # Trapezoid position update: exact for constant acceleration, so drag-free flight matches
-    # the analytic parabola up to float error (plain Euler would be off by O(DT)).
-    x_new = x + 0.5 * (v + v_new) * DT
-
-    # --- Paddle kinematics: integrate the clamped velocity command, keep it inside bounds ---
-    c = cmd[i]
-    p_old = pad_x[i]
-    p = p_old + wp.vec2(wp.clamp(c[0], -PADDLE_MAX_SPEED, PADDLE_MAX_SPEED),
-                        wp.clamp(c[1], -PADDLE_MAX_SPEED, PADDLE_MAX_SPEED)) * DT
-    p = wp.vec2(wp.clamp(p[0], PADDLE_X_MIN, PADDLE_X_MAX), wp.clamp(p[1], PADDLE_Y_MIN, PADDLE_Y_MAX))
-    p_vel = (p - p_old) / DT  # actual velocity after clamping, used in the contact
-    ang = pad_angle[i] + wp.clamp(c[2], -PADDLE_MAX_OMEGA, PADDLE_MAX_OMEGA) * DT
-    n_pad = wp.vec2(wp.cos(ang), wp.sin(ang))
-
-    # --- Court bounce: flip and scale vertical velocity by e (no friction, so vx is kept) ---
-    # The ball overshot to `depth` below contact height during this step. It really hit
-    # depth/|vy| ago and has been rising at e*|vy| since, so mirror it to r + e*depth.
-    # (Snapping to y = r would make the height a constant, and autodiff would lose how the
-    # bounce timing depends on the parameters.)
-    if x_new[1] < BALL_RADIUS and v_new[1] < 0.0:
-        e = restitution[0]
-        x_new = wp.vec2(x_new[0], BALL_RADIUS + e * (BALL_RADIUS - x_new[1]))
-        v_new = wp.vec2(v_new[0], -e * v_new[1])
-
-    # --- Net: vertical segment from the ground to NET_HEIGHT at x = NET_X ---
-    net_c = wp.vec2(NET_X, 0.5 * NET_HEIGHT)
-    x_new, v_new, net_hit = collide_segment(x, x_new, v_new, net_c, net_c, wp.vec2(1.0, 0.0),
-                                            0.5 * NET_HEIGHT, wp.vec2(0.0, 0.0), NET_E)
-
-    # --- Paddle ---
-    x_new, v_new, pad_hit = collide_segment(x, x_new, v_new, p_old, p, n_pad,
-                                            PADDLE_HALF, p_vel, PADDLE_E)
-
-    ball_x_out[i] = x_new
-    ball_v_out[i] = v_new
+    x, v, p, ang, pad_hit = physics_step(ball_x[i], ball_v[i], pad_x[i], pad_angle[i], cmd[i],
+                                         drag_cd[0], restitution[0])
+    ball_x_out[i] = x
+    ball_v_out[i] = v
     pad_x_out[i] = p
     pad_angle_out[i] = ang
     hits[i] = hits[i] + pad_hit

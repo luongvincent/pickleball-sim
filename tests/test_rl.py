@@ -1,12 +1,82 @@
-"""Checks for the RL env (rl/env.py). CPU only, like the env."""
+"""Checks for the RL envs: rl/env.py (1-env reference, CPU) and rl/batch_env.py (batched)."""
 import numpy as np
+import pytest
 import warp as wp
 from stable_baselines3.common.env_checker import check_env
 
 import config as cfg
+from rl.batch_env import BatchServeEnv
 from rl.env import ServeReturnEnv, landing_reward
+from sim.demo import scripted_cmd
 
 wp.config.quiet = True
+wp.init()
+DEVICES = ["cpu"] + (["cuda:0"] if wp.is_cuda_available() else [])
+P = cfg.RL_OBS_POS_SCALE
+
+
+def _policy(name, obs):
+    """Actions from observations only, so both envs get identical actions from identical obs."""
+    ball, pad = obs[:, 0:2] / P, obs[:, 4:6] / P
+    if name == "zero":       # never reaches the ball -> miss
+        return np.zeros((len(obs), 3), np.float32)
+    if name == "scripted":   # hits after the bounce, into the net -> flight + landing path
+        return scripted_cmd(ball, pad, np.arctan2(obs[:, 7], obs[:, 6])) / cfg.PADDLE_MAX_SPEED * \
+            np.array([1, 1, cfg.PADDLE_MAX_SPEED / cfg.PADDLE_MAX_OMEGA], np.float32)
+    # "volley": rush the net and track the ball's height -> hit before the bounce
+    a = np.zeros((len(obs), 3), np.float32)
+    a[:, 0], a[:, 1] = -1.0, np.clip(3 * (ball[:, 1] - pad[:, 1]), -1, 1)
+    return a
+
+
+def _start_from(env, bx, bv):
+    """Put a fresh single env on the same serve the batched env just started."""
+    env.reset(seed=0)
+    env.sim.reset(bx[None], bv[None])
+    env._read()
+    return env._obs()
+
+
+@pytest.mark.parametrize("device", DEVICES)
+@pytest.mark.parametrize("policy", ["zero", "scripted", "volley"])
+def test_batch_env_matches_single_env(device, policy):
+    """Same serves + same actions -> same rewards, outcomes, landing points, observations.
+
+    Runs 2 episodes per env, so the second one starts from the batched env's auto-reset: that
+    catches a reset that forgets to clear the has-bounced flag or the step counter.
+    """
+    n = 4
+    benv = BatchServeEnv(n, device=device, seed=0)
+    obs = benv.reset()
+    singles = [ServeReturnEnv() for _ in range(n)]
+    for k in range(n):
+        assert np.allclose(_start_from(singles[k], benv.sim.ball_x()[k], benv.sim.ball_v()[k]), obs[k])
+    episodes, outcomes = np.zeros(n, int), set()
+    tol = dict(rtol=1e-4, atol=1e-4)  # CPU and GPU kernels may round differently in the last bit
+    while episodes.min() < 2:
+        actions = _policy(policy, obs)
+        obs, rew, dones, infos = benv.step(actions)
+        for k in range(n):
+            if episodes[k] >= 2:
+                continue
+            o, r, term, trunc, info = singles[k].step(actions[k])
+            assert bool(dones[k]) == (term or trunc)
+            assert np.isclose(rew[k], r, **tol)
+            if not dones[k]:
+                assert np.allclose(obs[k], o, **tol)
+                continue
+            assert infos[k]["outcome"] == info["outcome"]
+            assert infos[k]["TimeLimit.truncated"] == trunc
+            assert np.allclose(infos[k]["terminal_observation"], o, **tol)
+            if "land_x" in info:
+                assert np.isclose(infos[k]["land_x"], info["land_x"], **tol)
+            outcomes.add(info["outcome"])
+            # The new episode starts clean: paddle home, not bounced.
+            assert obs[k, 8] == 0 and np.allclose(obs[k, 4:6], np.array(cfg.PADDLE_START) * P)
+            assert np.isclose(np.arctan2(obs[k, 7], obs[k, 6]) % (2 * np.pi), cfg.PADDLE_START_ANGLE)
+            episodes[k] += 1
+            _start_from(singles[k], benv.sim.ball_x()[k], benv.sim.ball_v()[k])
+    assert outcomes == {"zero": {"miss"}, "scripted": {"net"}, "volley": {"volley"}}[policy]
 
 
 def test_env_passes_sb3_check():
