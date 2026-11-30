@@ -37,13 +37,21 @@ torch is the CPU build: PPO's policy is a small MLP, and the training loop runs 
 The tracked clip is **synthetic**: `tracking/make_synthetic.py` renders a ball whose motion comes
 from a separate "reality" model with effects the Warp sim does not have (backspin lift, a
 restitution that drops with impact speed, bounce friction, perspective). So the fit cannot be
-perfect, as with real footage.
+perfect, as with real footage. The clip is [`results/synthetic.mp4`](results/synthetic.mp4); the
+tracker's output on it:
+
+![tracked trajectory](results/tracks/synthetic.png)
 
 | | Cd | e | trajectory RMSE |
 |---|---|---|---|
 | uncalibrated (textbook smooth sphere, round guess) | 0.47 | 0.75 | 163 mm |
 | calibrated (Warp autodiff + Adam, 2000 iters, 84 s) | **0.678** | **0.650** | **11.2 mm** (−93%) |
 | scipy `least_squares`, same loss (8 s) | 0.653 | 0.648 | 11.4 mm |
+
+![calibration](results/calibration.png)
+
+Left: the uncalibrated sim (dashed) bounces too high; the calibrated sim (orange) sits on the
+tracked points. Right: trajectory error over the Adam iterations.
 
 The fitted Cd (0.68) is well above the reality model's 0.40. Cd and e absorb the effects the sim
 lacks: lift, bounce friction (reality keeps 90% of the horizontal speed at each bounce, the sim
