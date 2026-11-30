@@ -1,0 +1,400 @@
+{
+  "eval_params": {
+    "drag_cd": 0.6775862339989698,
+    "restitution": 0.6502935072555154
+  },
+  "eval_serves": 1000,
+  "eval_seed": 12345,
+  "train_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "success": "legal return landing in the opponent's half (0 <= x < NET_X)",
+  "trained_on_calibrated": {
+    "summary": {
+      "calibrated": {
+        "success_mean": 100.0,
+        "success_ci95_halfwidth": 0.0,
+        "success_per_seed": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "outcomes_pct_mean": {
+          "in": 100.0
+        }
+      },
+      "uncalibrated": {
+        "success_mean": 29.5,
+        "success_ci95_halfwidth": 44.46890943025437,
+        "success_per_seed": [
+          37.2,
+          87.3,
+          21.8,
+          1.2,
+          0.0
+        ],
+        "outcomes_pct_mean": {
+          "in": 29.5,
+          "long": 5.4399999999999995,
+          "miss": 22.96,
+          "net": 1.7600000000000002,
+          "volley": 40.34
+        }
+      }
+    },
+    "per_seed": {
+      "0": {
+        "train": {
+          "params": "calibrated",
+          "drag_cd": 0.6775862339989698,
+          "restitution": 0.6502935072555154,
+          "backend": "batched",
+          "timesteps": 1007616,
+          "n_envs": 96,
+          "n_steps": 128,
+          "wall_s": 718.950767900038,
+          "seed": 0
+        },
+        "on_each_sim": {
+          "calibrated": {
+            "success_pct": 100.0,
+            "outcomes_pct": {
+              "in": 100.0
+            },
+            "mean_land_err_m_in_court": 0.6472565023899078
+          },
+          "uncalibrated": {
+            "success_pct": 37.2,
+            "outcomes_pct": {
+              "in": 37.2,
+              "net": 5.2,
+              "volley": 57.6
+            },
+            "mean_land_err_m_in_court": 2.012364303232521
+          }
+        }
+      },
+      "1": {
+        "train": {
+          "params": "calibrated",
+          "drag_cd": 0.6775862339989698,
+          "restitution": 0.6502935072555154,
+          "backend": "batched",
+          "seed": 1,
+          "timesteps": 1007616,
+          "n_envs": 96,
+          "n_steps": 128,
+          "wall_s": 711.039228699985
+        },
+        "on_each_sim": {
+          "calibrated": {
+            "success_pct": 100.0,
+            "outcomes_pct": {
+              "in": 100.0
+            },
+            "mean_land_err_m_in_court": 0.5597533800601959
+          },
+          "uncalibrated": {
+            "success_pct": 87.3,
+            "outcomes_pct": {
+              "in": 87.3,
+              "net": 0.4,
+              "volley": 12.3
+            },
+            "mean_land_err_m_in_court": 1.7375654884766605
+          }
+        }
+      },
+      "2": {
+        "train": {
+          "params": "calibrated",
+          "drag_cd": 0.6775862339989698,
+          "restitution": 0.6502935072555154,
+          "backend": "batched",
+          "seed": 2,
+          "timesteps": 1007616,
+          "n_envs": 96,
+          "n_steps": 128,
+          "wall_s": 716.518754000077
+        },
+        "on_each_sim": {
+          "calibrated": {
+            "success_pct": 100.0,
+            "outcomes_pct": {
+              "in": 100.0
+            },
+            "mean_land_err_m_in_court": 0.47349651145935057
+          },
+          "uncalibrated": {
+            "success_pct": 21.8,
+            "outcomes_pct": {
+              "in": 21.8,
+              "long": 7.6,
+              "miss": 32.1,
+              "net": 0.8,
+              "volley": 37.7
+            },
+            "mean_land_err_m_in_court": 2.3948996515449035
+          }
+        }
+      },
+      "3": {
+        "train": {
+          "params": "calibrated",
+          "drag_cd": 0.6775862339989698,
+          "restitution": 0.6502935072555154,
+          "backend": "batched",
+          "seed": 3,
+          "timesteps": 1007616,
+          "n_envs": 96,
+          "n_steps": 128,
+          "wall_s": 718.5270308000036
+        },
+        "on_each_sim": {
+          "calibrated": {
+            "success_pct": 100.0,
+            "outcomes_pct": {
+              "in": 100.0
+            },
+            "mean_land_err_m_in_court": 0.45338574814796445
+          },
+          "uncalibrated": {
+            "success_pct": 1.2,
+            "outcomes_pct": {
+              "in": 1.2,
+              "long": 2.8,
+              "miss": 31.6,
+              "net": 1.4,
+              "volley": 63.0
+            },
+            "mean_land_err_m_in_court": 3.2159670193990073
+          }
+        }
+      },
+      "4": {
+        "train": {
+          "params": "calibrated",
+          "drag_cd": 0.6775862339989698,
+          "restitution": 0.6502935072555154,
+          "backend": "batched",
+          "seed": 4,
+          "timesteps": 1007616,
+          "n_envs": 96,
+          "n_steps": 128,
+          "wall_s": 718.0304735000245
+        },
+        "on_each_sim": {
+          "calibrated": {
+            "success_pct": 100.0,
+            "outcomes_pct": {
+              "in": 100.0
+            },
+            "mean_land_err_m_in_court": 0.6921506032943726
+          },
+          "uncalibrated": {
+            "success_pct": 0.0,
+            "outcomes_pct": {
+              "long": 16.8,
+              "miss": 51.1,
+              "net": 1.0,
+              "volley": 31.1
+            },
+            "mean_land_err_m_in_court": null
+          }
+        }
+      }
+    }
+  },
+  "trained_on_uncalibrated": {
+    "summary": {
+      "calibrated": {
+        "success_mean": 18.740000000000002,
+        "success_ci95_halfwidth": 52.03058127140666,
+        "success_per_seed": [
+          0.0,
+          0.0,
+          93.7,
+          0.0,
+          0.0
+        ],
+        "outcomes_pct_mean": {
+          "in": 18.740000000000002,
+          "net": 81.26
+        }
+      },
+      "uncalibrated": {
+        "success_mean": 100.0,
+        "success_ci95_halfwidth": 0.0,
+        "success_per_seed": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "outcomes_pct_mean": {
+          "in": 100.0
+        }
+      }
+    },
+    "per_seed": {
+      "0": {
+        "train": {
+          "params": "uncalibrated",
+          "drag_cd": 0.47,
+          "restitution": 0.75,
+          "backend": "batched",
+          "timesteps": 1007616,
+          "n_envs": 96,
+          "n_steps": 128,
+          "wall_s": 716.6560351999942,
+          "seed": 0
+        },
+        "on_each_sim": {
+          "calibrated": {
+            "success_pct": 0.0,
+            "outcomes_pct": {
+              "net": 100.0
+            },
+            "mean_land_err_m_in_court": null
+          },
+          "uncalibrated": {
+            "success_pct": 100.0,
+            "outcomes_pct": {
+              "in": 100.0
+            },
+            "mean_land_err_m_in_court": 0.26161385464668274
+          }
+        }
+      },
+      "1": {
+        "train": {
+          "params": "uncalibrated",
+          "drag_cd": 0.47,
+          "restitution": 0.75,
+          "backend": "batched",
+          "seed": 1,
+          "timesteps": 1007616,
+          "n_envs": 96,
+          "n_steps": 128,
+          "wall_s": 710.6300967000425
+        },
+        "on_each_sim": {
+          "calibrated": {
+            "success_pct": 0.0,
+            "outcomes_pct": {
+              "net": 100.0
+            },
+            "mean_land_err_m_in_court": null
+          },
+          "uncalibrated": {
+            "success_pct": 100.0,
+            "outcomes_pct": {
+              "in": 100.0
+            },
+            "mean_land_err_m_in_court": 0.587865288734436
+          }
+        }
+      },
+      "2": {
+        "train": {
+          "params": "uncalibrated",
+          "drag_cd": 0.47,
+          "restitution": 0.75,
+          "backend": "batched",
+          "seed": 2,
+          "timesteps": 1007616,
+          "n_envs": 96,
+          "n_steps": 128,
+          "wall_s": 716.3713376000524
+        },
+        "on_each_sim": {
+          "calibrated": {
+            "success_pct": 93.7,
+            "outcomes_pct": {
+              "in": 93.7,
+              "net": 6.3
+            },
+            "mean_land_err_m_in_court": 1.8340405288093755
+          },
+          "uncalibrated": {
+            "success_pct": 100.0,
+            "outcomes_pct": {
+              "in": 100.0
+            },
+            "mean_land_err_m_in_court": 0.19426176238059997
+          }
+        }
+      },
+      "3": {
+        "train": {
+          "params": "uncalibrated",
+          "drag_cd": 0.47,
+          "restitution": 0.75,
+          "backend": "batched",
+          "seed": 3,
+          "timesteps": 1007616,
+          "n_envs": 96,
+          "n_steps": 128,
+          "wall_s": 717.9985317999963
+        },
+        "on_each_sim": {
+          "calibrated": {
+            "success_pct": 0.0,
+            "outcomes_pct": {
+              "net": 100.0
+            },
+            "mean_land_err_m_in_court": null
+          },
+          "uncalibrated": {
+            "success_pct": 100.0,
+            "outcomes_pct": {
+              "in": 100.0
+            },
+            "mean_land_err_m_in_court": 0.2338643500804901
+          }
+        }
+      },
+      "4": {
+        "train": {
+          "params": "uncalibrated",
+          "drag_cd": 0.47,
+          "restitution": 0.75,
+          "backend": "batched",
+          "seed": 4,
+          "timesteps": 1007616,
+          "n_envs": 96,
+          "n_steps": 128,
+          "wall_s": 717.3241148999659
+        },
+        "on_each_sim": {
+          "calibrated": {
+            "success_pct": 0.0,
+            "outcomes_pct": {
+              "net": 100.0
+            },
+            "mean_land_err_m_in_court": null
+          },
+          "uncalibrated": {
+            "success_pct": 100.0,
+            "outcomes_pct": {
+              "in": 100.0
+            },
+            "mean_land_err_m_in_court": 0.8323819153308868
+          }
+        }
+      }
+    }
+  },
+  "calibrated_vs_uncalibrated_on_calibrated_sim": {
+    "mean_diff_pts": 81.25999999999999,
+    "mann_whitney_u": 25.0,
+    "p_two_sided": 0.007936507936507936
+  }
+}

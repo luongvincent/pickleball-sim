@@ -1,0 +1,8 @@
+{
+  "params": "calibrated",
+  "drag_cd": 0.6775862339989698,
+  "restitution": 0.6502935072555154,
+  "timesteps": 1007616,
+  "n_envs": 6,
+  "wall_s": 2377.0461165999877
+}

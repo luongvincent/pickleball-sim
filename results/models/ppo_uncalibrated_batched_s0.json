@@ -1,0 +1,11 @@
+{
+  "params": "uncalibrated",
+  "drag_cd": 0.47,
+  "restitution": 0.75,
+  "backend": "batched",
+  "timesteps": 1007616,
+  "n_envs": 96,
+  "n_steps": 128,
+  "wall_s": 716.6560351999942,
+  "seed": 0
+}
