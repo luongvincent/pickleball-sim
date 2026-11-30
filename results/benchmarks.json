@@ -1,0 +1,137 @@
+{
+  "bench_steps": 200,
+  "substeps": 10,
+  "devices": {
+    "cpu": "AMD64 Family 23 Model 8 Stepping 2, AuthenticAMD",
+    "cuda:0": "NVIDIA GeForce GTX 1060 6GB"
+  },
+  "physics_steps_per_s": {
+    "cpu": {
+      "1": 23648.628686451295,
+      "64": 1460480.314466419,
+      "512": 8732507.270517725,
+      "4096": 23382485.460146386
+    },
+    "cuda:0": {
+      "1": 20690.268756221,
+      "64": 1316292.8250725123,
+      "512": 10482470.007585838,
+      "4096": 83141599.5516337
+    }
+  },
+  "env_steps_per_s": {
+    "cpu": {
+      "1": 5345.835459470432,
+      "64": 250134.34945241336,
+      "512": 982922.678188121,
+      "4096": 2004664.6629453793
+    },
+    "cuda:0": {
+      "1": 1193.8538014793194,
+      "64": 65559.05998620483,
+      "512": 397708.8243357695,
+      "4096": 1904011.9522649033
+    }
+  },
+  "single_env_cpu_steps_per_s": 1332.2231469887474,
+  "training": {
+    "ppo_calibrated": {
+      "backend": null,
+      "params": "calibrated",
+      "timesteps": 1007616,
+      "n_envs": 6,
+      "wall_s": 2377.0461165999877
+    },
+    "ppo_calibrated_batched_s0": {
+      "backend": "batched",
+      "params": "calibrated",
+      "timesteps": 1007616,
+      "n_envs": 96,
+      "wall_s": 718.950767900038
+    },
+    "ppo_calibrated_batched_s1": {
+      "backend": "batched",
+      "params": "calibrated",
+      "timesteps": 1007616,
+      "n_envs": 96,
+      "wall_s": 711.039228699985
+    },
+    "ppo_calibrated_batched_s2": {
+      "backend": "batched",
+      "params": "calibrated",
+      "timesteps": 1007616,
+      "n_envs": 96,
+      "wall_s": 716.518754000077
+    },
+    "ppo_calibrated_batched_s3": {
+      "backend": "batched",
+      "params": "calibrated",
+      "timesteps": 1007616,
+      "n_envs": 96,
+      "wall_s": 718.5270308000036
+    },
+    "ppo_calibrated_batched_s4": {
+      "backend": "batched",
+      "params": "calibrated",
+      "timesteps": 1007616,
+      "n_envs": 96,
+      "wall_s": 718.0304735000245
+    },
+    "ppo_calibrated_v1": {
+      "backend": null,
+      "params": "calibrated",
+      "timesteps": 1007616,
+      "n_envs": 6,
+      "wall_s": 2769.894155099988
+    },
+    "ppo_uncalibrated": {
+      "backend": null,
+      "params": "uncalibrated",
+      "timesteps": 1007616,
+      "n_envs": 6,
+      "wall_s": 2273.5098652000306
+    },
+    "ppo_uncalibrated_batched_s0": {
+      "backend": "batched",
+      "params": "uncalibrated",
+      "timesteps": 1007616,
+      "n_envs": 96,
+      "wall_s": 716.6560351999942
+    },
+    "ppo_uncalibrated_batched_s1": {
+      "backend": "batched",
+      "params": "uncalibrated",
+      "timesteps": 1007616,
+      "n_envs": 96,
+      "wall_s": 710.6300967000425
+    },
+    "ppo_uncalibrated_batched_s2": {
+      "backend": "batched",
+      "params": "uncalibrated",
+      "timesteps": 1007616,
+      "n_envs": 96,
+      "wall_s": 716.3713376000524
+    },
+    "ppo_uncalibrated_batched_s3": {
+      "backend": "batched",
+      "params": "uncalibrated",
+      "timesteps": 1007616,
+      "n_envs": 96,
+      "wall_s": 717.9985317999963
+    },
+    "ppo_uncalibrated_batched_s4": {
+      "backend": "batched",
+      "params": "uncalibrated",
+      "timesteps": 1007616,
+      "n_envs": 96,
+      "wall_s": 717.3241148999659
+    },
+    "ppo_uncalibrated_v1": {
+      "backend": null,
+      "params": "uncalibrated",
+      "timesteps": 1007616,
+      "n_envs": 6,
+      "wall_s": 2645.443831200013
+    }
+  }
+}
