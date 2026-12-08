@@ -15,7 +15,7 @@ policy learns, and does that matter when the physics are different?**
 | 3 | OpenCV ball tracking: HSV threshold → pixel → world (m) using a 1 m reference stick | `tracking/track.py` | `results/tracks/*.csv` |
 | 4 | Calibrate drag Cd and restitution e against the tracks: Warp autodiff + Adam, checked against scipy least squares | `calibration/calibrate.py` | `results/calibration.json` |
 | 5 | PPO (Stable-Baselines3) serve returns, trained on the calibrated vs uncalibrated sim | `rl/` | `results/rl.json` |
-| 6 | Batched RL env (one Warp kernel per step) + CPU/GPU benchmarks | `rl/batch_env.py`, `sim/benchmark.py` | `results/benchmarks.json`, `results/rl_batched.json` |
+| 6 | Batched RL env (one Warp kernel per step) + CPU/GPU benchmarks + GPU step profile | `rl/batch_env.py`, `sim/benchmark.py`, `sim/profile_env.py` | `results/benchmarks.json`, `results/rl_batched.json`, `results/profile_env.json` |
 
 All constants (court geometry, ball spec, reward weights, PPO settings, benchmark sizes) live in
 `config.py`.
@@ -121,6 +121,13 @@ on mis-calibrated physics usually fails on the calibrated physics, and whether i
 the run.** Matching the physics is what makes the result reliable. Domain randomization is the
 natural next comparison.
 
+[![3D render: the two seed-0 policies returning the same serves](results/pickleball_3d.png)](results/pickleball_3d.mp4)
+
+[`results/pickleball_3d.mp4`](results/pickleball_3d.mp4) (click the image): the seed-0 policies
+from setup B return the same three serves on the calibrated sim. The calibrated-trained policy
+lands all three in; the uncalibrated-trained one puts all three into the net. The sim is 2D, so
+the 3D view keeps the ball and paddle on the court's center line.
+
 ### A reward bug the eval caught
 
 The first reward paid the "cleared the net" bonus to any ball past the net, including balls landing
@@ -175,6 +182,28 @@ GTX 1060 6 GB vs Ryzen 5 2600 (6 cores), Warp 1.19. Full numbers: `results/bench
   A larger `batch_size` is the next lever; it was left at the default to keep the comparison with
   Phase 5 fair.
 
+### Profile: where a GPU env step spends its time
+
+`sim/profile_env.py` times every kernel and host↔device copy in 200 GPU env steps with Warp's CUDA
+activity timing (`wp.timing_begin`, CUDA events). "Host" is wall time minus kernel and copy time:
+Python, the numpy reward code, launch calls and waiting on syncs. Two runs, ranges below:
+
+| N | ms per step | kernel | copies (per step) | host | copies ÷ kernel |
+|---|---|---|---|---|---|
+| 64 | 1.16–1.30 | 3% | 23–26% (10) | 72–74% | 7.7–9.5× |
+| 512 | 1.46–1.50 | 8% | 27% (12) | 65% | 3.5–3.6× |
+| 4096 | 2.11–2.23 | 9% | 32% (12) | 60% | 3.4–3.7× |
+
+- **The kernel is never the bottleneck** (3–9% of the step). The copies cost 3–10× the kernel,
+  which confirms the sync claim above, but **host-side Python is the biggest cost** (60–74%).
+- The next lever on the GPU path is moving the reward and done logic into the kernel, so each step
+  needs fewer than the current 10–12 copies.
+- Event timing adds overhead, so these wall times sit a little above `results/benchmarks.json`.
+- Nsight Systems 2022.4 was tried first and recorded no kernels with this driver (13.0), so its
+  output isn't used.
+
+Last run: `results/profile_env.json`.
+
 ## Reproduce
 
 ```bash
@@ -188,6 +217,8 @@ python -m rl.evaluate                                # all seeds -> results/rl_b
 python -m rl.train --params calibrated --backend subproc     # Phase 5 setup A, ~40 min
 python -m rl.evaluate --backend subproc                      # -> results/rl.json
 python -m sim.benchmark                              # -> results/benchmarks.json / .png
+python -m sim.profile_env                            # GPU step profile -> results/profile_env.json
+python -m rl.render3d                                # 3D video -> results/pickleball_3d.mp4
 ```
 
 ## Limits
