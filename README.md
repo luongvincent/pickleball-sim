@@ -4,9 +4,23 @@ A 2D pickleball simulator in NVIDIA Warp, fitted to tracked ball footage, used t
 to return serves. The question it answers: **does calibrating the sim's physics change what a
 policy learns, and does that matter when the physics are different?**
 
-![Phase 1 demo](results/phase1_demo.gif)
+![3D render: a policy trained on calibrated physics returns serves in; one trained on uncalibrated physics hits the net](results/pickleball_3d.gif)
 
-## Pipeline
+*Two PPO policies return the same serves on the calibrated sim. Trained on calibrated physics: in.
+Trained on uncalibrated physics: net. ([Results](#results), [full video](results/pickleball_3d.mp4))*
+
+**Results in brief**
+- **Calibration:** fitting drag and restitution with Warp autodiff cut trajectory error 93%
+  (163 → 11.2 mm) on a synthetic tracked clip ([Phase 4](#phase-4-calibration)).
+- **Transfer:** on the calibrated sim, all 5 calibrated-trained PPO seeds return 100% of serves;
+  4 of 5 uncalibrated-trained seeds return 0% (Mann-Whitney p = 0.008, the minimum with 5 vs 5)
+  ([Phase 5](#phase-5-learning-to-return-serves)).
+- **Speed:** moving the RL env into one Warp kernel made env steps ~190× faster and cut PPO
+  training from ~39 to 12 min per 1M steps ([Phase 6](#phase-6-batched-env-and-benchmarks)).
+
+The sim is a 2D side view; the 3D video is a render of it, with the ball on the court's center line.
+
+## Phases
 
 | Phase | What | Code | Output |
 |---|---|---|---|
@@ -20,17 +34,12 @@ policy learns, and does that matter when the physics are different?**
 All constants (court geometry, ball spec, reward weights, PPO settings, benchmark sizes) live in
 `config.py`.
 
-## Setup
+## Phase 1: physics
 
-```bash
-python -m venv .venv && .venv\Scripts\activate        # Python 3.11
-pip install -r requirements.txt
-pytest                                                 # 24 tests, ~50 s
-```
+Batched 2D physics in Warp: quadratic drag, court bounce, net and paddle contact, one GPU thread
+per env. Side-view demo:
 
-`requirements.txt` pins Warp's CUDA 12 build for Windows, because the default wheel needs a Turing+
-GPU and this was built on a GTX 1060 (Pascal). See the comments in that file for other platforms.
-torch is the CPU build: PPO's policy is a small MLP, and the training loop runs on the CPU.
+![Phase 1 demo](results/phase1_demo.gif)
 
 ## Phase 4: calibration
 
@@ -121,12 +130,11 @@ on mis-calibrated physics usually fails on the calibrated physics, and whether i
 the run.** Matching the physics is what makes the result reliable. Domain randomization is the
 natural next comparison.
 
-![3D render: the two seed-0 policies returning the same serves](results/pickleball_3d.gif)
-
-Full-resolution video: [`results/pickleball_3d.mp4`](results/pickleball_3d.mp4). The seed-0
-policies from setup B return the same three serves on the calibrated sim. The calibrated-trained
-policy lands all three in; the uncalibrated-trained one puts all three into the net. The sim is
-2D, so the 3D view keeps the ball and paddle on the court's center line.
+The 3D render at the top shows this: the seed-0 policies from setup B return the same three
+serves on the calibrated sim. The calibrated-trained policy lands all three in; the
+uncalibrated-trained one puts all three into the net. The sim is 2D, so the 3D view keeps the ball
+and paddle on the court's center line. Full-resolution video:
+[`results/pickleball_3d.mp4`](results/pickleball_3d.mp4).
 
 ### A reward bug the eval caught
 
@@ -203,6 +211,18 @@ Python, the numpy reward code, launch calls and waiting on syncs. Two runs, rang
   output isn't used.
 
 Last run: `results/profile_env.json`.
+
+## Setup
+
+```bash
+python -m venv .venv && .venv\Scripts\activate        # Python 3.11
+pip install -r requirements.txt
+pytest                                                 # 24 tests, ~50 s
+```
+
+`requirements.txt` pins Warp's CUDA 12 build for Windows, because the default wheel needs a Turing+
+GPU and this was built on a GTX 1060 (Pascal). See the comments in that file for other platforms.
+torch is the CPU build: PPO's policy is a small MLP, and the training loop runs on the CPU.
 
 ## Reproduce
 
