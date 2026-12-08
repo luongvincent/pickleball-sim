@@ -1,4 +1,4 @@
-"""3D video of trained policies returning serves: python -m rl.render3d -> results/pickleball_3d.mp4
+"""3D video of trained policies returning serves: python -m rl.render3d -> results/pickleball_3d.mp4 (+ .gif preview)
 
 Both policies play the same serves on the calibrated sim: first the one trained on calibrated
 physics, then the one trained on uncalibrated physics. The sim is 2D (side view), so the ball
@@ -9,6 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from PIL import Image
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 from stable_baselines3 import PPO
 
@@ -117,6 +118,18 @@ def render(clips, path):
     plt.close(fig)
 
 
+def to_gif(mp4, gif, width=640, every=4):
+    """README preview: 1/4 of the frames at half size, 64 colors (octree keeps the small ball/paddle colors)."""
+    cap, frames, i = cv2.VideoCapture(str(mp4)), [], 0
+    while (frame := cap.read()[1]) is not None:
+        if i % every == 0:
+            rgb = cv2.resize(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB), (width, width * frame.shape[0] // frame.shape[1]),
+                             interpolation=cv2.INTER_AREA)
+            frames.append(Image.fromarray(rgb).quantize(64, method=Image.Quantize.FASTOCTREE))
+        i += 1
+    frames[0].save(gif, save_all=True, append_images=frames[1:], duration=round(1000 * every / cfg.RENDER_FPS), loop=0)
+
+
 def main():
     clips = []
     for params, head in (("calibrated", "Policy trained on CALIBRATED physics"),
@@ -131,7 +144,8 @@ def main():
                                 f"(Cd {cfg.DRAG_CD_CALIB:.3f}, e {cfg.RESTITUTION_CALIB:.3f})", log, outcome))
     path = "results/pickleball_3d.mp4"
     render(clips, path)
-    print("wrote", path)
+    to_gif(path, "results/pickleball_3d.gif")
+    print("wrote", path, "and results/pickleball_3d.gif")
 
 
 if __name__ == "__main__":

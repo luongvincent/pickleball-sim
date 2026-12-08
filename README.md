@@ -121,12 +121,12 @@ on mis-calibrated physics usually fails on the calibrated physics, and whether i
 the run.** Matching the physics is what makes the result reliable. Domain randomization is the
 natural next comparison.
 
-[![3D render: the two seed-0 policies returning the same serves](results/pickleball_3d.png)](results/pickleball_3d.mp4)
+![3D render: the two seed-0 policies returning the same serves](results/pickleball_3d.gif)
 
-[`results/pickleball_3d.mp4`](results/pickleball_3d.mp4) (click the image): the seed-0 policies
-from setup B return the same three serves on the calibrated sim. The calibrated-trained policy
-lands all three in; the uncalibrated-trained one puts all three into the net. The sim is 2D, so
-the 3D view keeps the ball and paddle on the court's center line.
+Full-resolution video: [`results/pickleball_3d.mp4`](results/pickleball_3d.mp4). The seed-0
+policies from setup B return the same three serves on the calibrated sim. The calibrated-trained
+policy lands all three in; the uncalibrated-trained one puts all three into the net. The sim is
+2D, so the 3D view keeps the ball and paddle on the court's center line.
 
 ### A reward bug the eval caught
 
@@ -218,7 +218,7 @@ python -m rl.train --params calibrated --backend subproc     # Phase 5 setup A, 
 python -m rl.evaluate --backend subproc                      # -> results/rl.json
 python -m sim.benchmark                              # -> results/benchmarks.json / .png
 python -m sim.profile_env                            # GPU step profile -> results/profile_env.json
-python -m rl.render3d                                # 3D video -> results/pickleball_3d.mp4
+python -m rl.render3d                                # 3D video -> results/pickleball_3d.mp4 / .gif
 ```
 
 ## Limits
