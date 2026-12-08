@@ -1,0 +1,30 @@
+{
+  "device": "NVIDIA GeForce GTX 1060 6GB",
+  "steps": 200,
+  "by_n": {
+    "64": {
+      "wall_ms_per_step": 1.3042795000365004,
+      "kernel_ms_per_step": 0.03494399988092482,
+      "copy_ms_per_step": 0.3322033600858413,
+      "host_ms_per_step": 0.9371321400697342,
+      "kernels_per_step": 1.0,
+      "copies_per_step": 10.1
+    },
+    "512": {
+      "wall_ms_per_step": 1.499747500056401,
+      "kernel_ms_per_step": 0.11386367943137884,
+      "copy_ms_per_step": 0.408502080157632,
+      "host_ms_per_step": 0.9773817404673901,
+      "kernels_per_step": 1.0,
+      "copies_per_step": 12.02
+    },
+    "4096": {
+      "wall_ms_per_step": 2.2245630001998506,
+      "kernel_ms_per_step": 0.1928089598286897,
+      "copy_ms_per_step": 0.7052299206517637,
+      "host_ms_per_step": 1.326524119719397,
+      "kernels_per_step": 1.0,
+      "copies_per_step": 12.2
+    }
+  }
+}

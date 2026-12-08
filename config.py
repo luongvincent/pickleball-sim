@@ -130,3 +130,13 @@ BENCH_NS = (1, 64, 512, 4096)  # parallel envs
 BENCH_DEVICES = ("cpu", "cuda:0")
 BENCH_STEPS = 200              # timed control steps per (device, N), after BENCH_WARMUP untimed ones
 BENCH_WARMUP = 20              # includes the first launch, which loads/compiles the kernel
+
+# --- 3D video (rl/render3d.py) ---
+# The sim is 2D (side view), so the 3D render puts the ball's plane on the court's center line.
+COURT_WIDTH = 20 * FT          # 6.10 m sideline to sideline (render only)
+RENDER_FPS = 60
+RENDER_SLOWMO = 0.5            # video plays at half speed
+RENDER_SIZE = (1280, 720)      # px
+RENDER_MODEL_SEED = 0          # training seed of the two policies shown
+RENDER_SERVE_SEEDS = (0, 1, 2) # same serves for both policies
+RENDER_HOLD_S = 1.0            # s of video held on each clip's final frame
