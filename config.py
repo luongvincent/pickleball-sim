@@ -125,6 +125,62 @@ RL_SEEDS = (0, 1, 2, 3, 4)     # batched backend: one PPO run per seed per condi
 RL_EVAL_SERVES = 1000
 RL_EVAL_SEED = 12345           # same 1000 serves for every model
 
+# --- Spin (Phase 8, sim/physics.py physics_step_spin) ---
+# Literature-scale values, NOT calibrated (Phase 4 fits only Cd and e). omega is a scalar spin
+# (rad/s, counter-clockwise > 0) since the sim is 2D; for a ball moving +x, topspin is omega < 0.
+SPIN_LIFT_K = 0.6              # Magnus: C_L = K * r*omega/|v| (smooth spheres ~1 at low spin ratio;
+                               # a holed ball lifts less). Lift = C_L * 0.5 rho A v^2.
+SPIN_DECAY_TAU = 2.0           # s, exponential spin decay in flight (tennis-ball scale: a few s)
+COURT_MU = 0.4                 # ball-court Coulomb friction (hard court, ~0.4-0.6)
+PADDLE_MU = 0.3                # ball-paddle friction (textured face)
+BALL_INERTIA_K = 2.0 / 3.0     # I = k m r^2; hollow thin shell
+SPIN_OBS_SCALE = 0.01          # obs = omega * this (rad/s -> ~-2..2)
+
+# --- Rally opponent (Phase 8, rl/opponent.py) ---
+# The scripted opponent hits toward +x (the agent's court, NET_X..COURT_LENGTH). Per shot type:
+# a target landing depth, launch angle and spin range (rad/s; for +x travel, < 0 is topspin).
+# The speed is read from a table of first-bounce range vs (height, angle, spin, speed) built
+# with the spin sim, so the shot lands near the target from any hit point.
+RALLY_SHOT_P = (0.5, 0.2, 0.3)                       # drive, lob, drop
+RALLY_SHOTS = {
+    "drive": {"target": (COURT_LENGTH - 2.5, COURT_LENGTH - 0.5), "angle": (3.0, 12.0), "spin": (-150.0, -60.0)},
+    "lob":   {"target": (COURT_LENGTH - 2.0, COURT_LENGTH - 0.5), "angle": (40.0, 55.0), "spin": (-60.0, -10.0)},
+    "drop":  {"target": (NET_X + 0.5, NET_X + KITCHEN + 0.6), "angle": (25.0, 45.0), "spin": (20.0, 80.0)},
+}
+RALLY_SERVE_SPIN = (-40.0, 40.0)   # serves: mostly flat, either spin
+RALLY_TABLE_HEIGHTS = (0.15, 3.0, 12)   # linspace args: launch heights (m)
+RALLY_TABLE_SPEEDS = (3.0, 25.0, 45)    # linspace args: launch speeds (m/s)
+RALLY_TABLE_ANGLES = 5             # grid points per type over its angle range
+RALLY_TABLE_SPINS = 4              # grid points per type over its spin range
+RALLY_TABLE_DX = (0.0, 8.0, 17)    # linspace args: distances past the hit point where the table records height
+RALLY_NET_MARGIN = 0.10            # m: a shot must be predicted to clear the net by this much, else steepen it
+
+# --- Rally env (Phase 8, rl/rally_env.py) ---
+RALLY_MAX_RETURNS = 10         # agent returns per rally before truncation
+RALLY_PAD_NET_GAP = 0.3        # m: the rally paddle may go to NET_X + this (the kitchen is a rule, not a wall)
+RALLY_FLIGHT_STEPS = 400       # control steps an outgoing/opponent-side ball may fly before it's scored long
+RALLY_EVAL_RALLIES = 1000
+RALLY_EVAL_SEED = 54321        # rally i uses default_rng(RALLY_EVAL_SEED + i) for its serve and opponent shots
+
+# --- Imitation (Phase 7, rl/imitate.py): behavioral cloning from the PPO expert, then PPO fine-tuning ---
+RL_BC_EXPERT_SEED = 0          # demos come from the calibrated batched expert of this training seed
+RL_DEMO_SEED = 777             # demo serves: one default_rng(RL_DEMO_SEED) stream (eval serves use 12345 + i)
+RL_DEMO_EPISODES = 1000        # train pool, one episode per serve
+RL_DEMO_HELDOUT = 200          # extra episodes held out for open-loop error (split by episode, not row)
+RL_BC_SIZES = (3, 10, 30, 100, 1000)  # demo episodes per clone: the first k of the pool. Fixed up front.
+RL_DEMO_NARROW_SPEED = (14.5, 15.0)   # narrow-serve demos: slowest third of SERVE_SPEED ...
+RL_DEMO_NARROW_ANGLE = (14.0, 16.0)   # ... and lowest third of SERVE_ANGLE_DEG; evaluated on all serves
+RL_BC_SEEDS = (0, 1, 2)        # clone-init seeds per dataset
+RL_BC_STEPS = 5000             # Adam steps per clone, same for every dataset size
+RL_BC_BATCH = 256
+RL_BC_LR = 1e-3
+# MSE fits only the action mean. PPO's fresh log_std = 0 (std 1 on a [-1, 1] action) would bury the
+# clone in exploration noise, so every clone gets this fixed value (experts end at -0.7 to -1.6).
+RL_BC_LOG_STD = -1.0
+RL_FT_BC_EPISODES = 1000       # fine-tune starts from the clone trained on this many demo episodes, BC seed 0
+RL_FT_EVAL_EVERY = 4 * RL_BATCH_N_ENVS * RL_BATCH_N_STEPS  # eval on the 1000 eval serves every 4 rollouts
+RL_FT_TARGET_PCT = 99.0        # "expert level": every expert scores 100% on the eval serves
+
 # --- Benchmarks (Phase 6) ---
 BENCH_NS = (1, 64, 512, 4096)  # parallel envs
 BENCH_DEVICES = ("cpu", "cuda:0")
@@ -140,3 +196,6 @@ RENDER_SIZE = (1280, 720)      # px
 RENDER_MODEL_SEED = 0          # training seed of the two policies shown
 RENDER_SERVE_SEEDS = (0, 1, 2) # same serves for both policies
 RENDER_HOLD_S = 1.0            # s of video held on each clip's final frame
+RENDER_RALLY_MODEL_SEED = 0    # training seed of the rally policy shown (rl/render_rally.py)
+RENDER_RALLY_SEEDS = (0, 1, 2) # rally rng seeds, fixed before rendering; shown whatever happens
+RENDER_RALLY_STRIDE = 2        # control steps (10 ms each) per video frame

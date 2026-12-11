@@ -1,0 +1,220 @@
+{
+  "init": "scratch",
+  "init_from": null,
+  "seed": 4,
+  "learning_rate": 0.0003,
+  "timesteps": 1007616,
+  "curve": [
+    {
+      "timesteps": 0,
+      "train_wall_s": 5.300040356814861e-06,
+      "success_pct": 0.0,
+      "outcomes_pct": {
+        "miss": 100.0
+      },
+      "mean_land_err_m_in_court": null
+    },
+    {
+      "timesteps": 49152,
+      "train_wall_s": 21.991483200108632,
+      "success_pct": 0.0,
+      "outcomes_pct": {
+        "miss": 100.0
+      },
+      "mean_land_err_m_in_court": null
+    },
+    {
+      "timesteps": 98304,
+      "train_wall_s": 56.971789900097065,
+      "success_pct": 0.0,
+      "outcomes_pct": {
+        "miss": 9.8,
+        "net": 72.4,
+        "volley": 17.8
+      },
+      "mean_land_err_m_in_court": null
+    },
+    {
+      "timesteps": 147456,
+      "train_wall_s": 89.2966846000636,
+      "success_pct": 0.0,
+      "outcomes_pct": {
+        "miss": 17.1,
+        "net": 82.9
+      },
+      "mean_land_err_m_in_court": null
+    },
+    {
+      "timesteps": 196608,
+      "train_wall_s": 119.33230840007309,
+      "success_pct": 52.1,
+      "outcomes_pct": {
+        "in": 52.1,
+        "net": 47.9
+      },
+      "mean_land_err_m_in_court": 2.308924085576795
+    },
+    {
+      "timesteps": 245760,
+      "train_wall_s": 147.2425985999871,
+      "success_pct": 34.9,
+      "outcomes_pct": {
+        "in": 34.9,
+        "long": 6.3,
+        "miss": 22.2,
+        "net": 2.4,
+        "volley": 34.2
+      },
+      "mean_land_err_m_in_court": 3.0817836806562364
+    },
+    {
+      "timesteps": 294912,
+      "train_wall_s": 175.4315934999613,
+      "success_pct": 75.9,
+      "outcomes_pct": {
+        "in": 75.9,
+        "net": 24.1
+      },
+      "mean_land_err_m_in_court": 1.1622611461734897
+    },
+    {
+      "timesteps": 344064,
+      "train_wall_s": 203.2844466000097,
+      "success_pct": 68.6,
+      "outcomes_pct": {
+        "in": 68.6,
+        "long": 6.5,
+        "net": 1.7,
+        "volley": 23.2
+      },
+      "mean_land_err_m_in_court": 3.0089898321440893
+    },
+    {
+      "timesteps": 393216,
+      "train_wall_s": 231.16564560006373,
+      "success_pct": 95.6,
+      "outcomes_pct": {
+        "in": 95.6,
+        "net": 4.4
+      },
+      "mean_land_err_m_in_court": 0.7750223488488457
+    },
+    {
+      "timesteps": 442368,
+      "train_wall_s": 259.0862563000992,
+      "success_pct": 100.0,
+      "outcomes_pct": {
+        "in": 100.0
+      },
+      "mean_land_err_m_in_court": 1.6372822908163072
+    },
+    {
+      "timesteps": 491520,
+      "train_wall_s": 287.7011602000566,
+      "success_pct": 100.0,
+      "outcomes_pct": {
+        "in": 100.0
+      },
+      "mean_land_err_m_in_court": 0.5812684663534164
+    },
+    {
+      "timesteps": 540672,
+      "train_wall_s": 315.5591467000777,
+      "success_pct": 100.0,
+      "outcomes_pct": {
+        "in": 100.0
+      },
+      "mean_land_err_m_in_court": 1.4213463306427
+    },
+    {
+      "timesteps": 589824,
+      "train_wall_s": 345.0980959000299,
+      "success_pct": 100.0,
+      "outcomes_pct": {
+        "in": 100.0
+      },
+      "mean_land_err_m_in_court": 1.0063237826824187
+    },
+    {
+      "timesteps": 638976,
+      "train_wall_s": 373.8415835000342,
+      "success_pct": 100.0,
+      "outcomes_pct": {
+        "in": 100.0
+      },
+      "mean_land_err_m_in_court": 0.7011233272552491
+    },
+    {
+      "timesteps": 688128,
+      "train_wall_s": 401.8221632000059,
+      "success_pct": 100.0,
+      "outcomes_pct": {
+        "in": 100.0
+      },
+      "mean_land_err_m_in_court": 0.26404952597618103
+    },
+    {
+      "timesteps": 737280,
+      "train_wall_s": 429.6523515000008,
+      "success_pct": 100.0,
+      "outcomes_pct": {
+        "in": 100.0
+      },
+      "mean_land_err_m_in_court": 0.7309514474868775
+    },
+    {
+      "timesteps": 786432,
+      "train_wall_s": 457.47768080001697,
+      "success_pct": 100.0,
+      "outcomes_pct": {
+        "in": 100.0
+      },
+      "mean_land_err_m_in_court": 0.49282252430915835
+    },
+    {
+      "timesteps": 835584,
+      "train_wall_s": 485.1907974999631,
+      "success_pct": 100.0,
+      "outcomes_pct": {
+        "in": 100.0
+      },
+      "mean_land_err_m_in_court": 0.41920878338813783
+    },
+    {
+      "timesteps": 884736,
+      "train_wall_s": 513.5399324999889,
+      "success_pct": 100.0,
+      "outcomes_pct": {
+        "in": 100.0
+      },
+      "mean_land_err_m_in_court": 0.41929141998291014
+    },
+    {
+      "timesteps": 933888,
+      "train_wall_s": 542.7326275999658,
+      "success_pct": 100.0,
+      "outcomes_pct": {
+        "in": 100.0
+      },
+      "mean_land_err_m_in_court": 0.5267647554874421
+    },
+    {
+      "timesteps": 983040,
+      "train_wall_s": 571.2047341999132,
+      "success_pct": 100.0,
+      "outcomes_pct": {
+        "in": 100.0
+      },
+      "mean_land_err_m_in_court": 0.23190236926078797
+    },
+    {
+      "timesteps": 1007616,
+      "train_wall_s": 591.9906121998793,
+      "success_pct": 100.0,
+      "outcomes_pct": {
+        "in": 100.0
+      },
+      "mean_land_err_m_in_court": 0.5643537118434906
+    }
+  ]
+}

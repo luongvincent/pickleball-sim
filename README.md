@@ -4,10 +4,10 @@ A 2D pickleball simulator in NVIDIA Warp, fitted to tracked ball footage, used t
 to return serves. The question it answers: **does calibrating the sim's physics change what a
 policy learns, and does that matter when the physics are different?**
 
-![3D render: a policy trained on calibrated physics returns serves in; one trained on uncalibrated physics hits the net](results/pickleball_3d.gif)
+![3D render: a policy trained on calibrated physics returns serves in; one trained on uncalibrated physics hits the net](results/videos/pickleball_3d.gif)
 
 *Two PPO policies return the same serves on the calibrated sim. Trained on calibrated physics: in.
-Trained on uncalibrated physics: net. ([Results](#results), [full video](results/pickleball_3d.mp4))*
+Trained on uncalibrated physics: net. ([Results](#results), [full video](results/videos/pickleball_3d.mp4))*
 
 **Results in brief**
 - **Calibration:** fitting drag and restitution with Warp autodiff cut trajectory error 93%
@@ -17,6 +17,10 @@ Trained on uncalibrated physics: net. ([Results](#results), [full video](results
   ([Phase 5](#phase-5-learning-to-return-serves)).
 - **Speed:** moving the RL env into one Warp kernel made env steps ~190× faster and cut PPO
   training from ~39 to 12 min per 1M steps ([Phase 6](#phase-6-batched-env-and-benchmarks)).
+- **Imitation + fine-tuning:** a clone of the PPO expert matches it in closed loop (100%) from
+  as few as 3 demo episodes. PPO fine-tuned from the clone starts at 100%, where PPO from scratch
+  needs 295k–541k steps to reach 99% (5 seeds each, p = 0.008)
+  ([Phase 7](#phase-7-imitation-learning-then-rl-fine-tuning)).
 
 The sim is a 2D side view; the 3D video is a render of it, with the ball on the court's center line.
 
@@ -24,12 +28,13 @@ The sim is a 2D side view; the 3D video is a render of it, with the ball on the 
 
 | Phase | What | Code | Output |
 |---|---|---|---|
-| 1 | Batched 2D physics in Warp: quadratic drag, court bounce, net, paddle contact (one GPU thread per env) | `sim/physics.py`, `sim/demo.py` | `results/phase1_demo.gif` |
+| 1 | Batched 2D physics in Warp: quadratic drag, court bounce, net, paddle contact (one GPU thread per env) | `sim/physics.py`, `sim/demo.py` | `results/phase1_physics/demo.gif` |
 | 2 | Physics tests: analytic free fall, bounce height = e²·h, no tunnelling through the net at up to 100 m/s | `tests/test_physics.py` | |
-| 3 | OpenCV ball tracking: HSV threshold → pixel → world (m) using a 1 m reference stick | `tracking/track.py` | `results/tracks/*.csv` |
-| 4 | Calibrate drag Cd and restitution e against the tracks: Warp autodiff + Adam, checked against scipy least squares | `calibration/calibrate.py` | `results/calibration.json` |
-| 5 | PPO (Stable-Baselines3) serve returns, trained on the calibrated vs uncalibrated sim | `rl/` | `results/rl.json` |
-| 6 | Batched RL env (one Warp kernel per step) + CPU/GPU benchmarks + GPU step profile | `rl/batch_env.py`, `sim/benchmark.py`, `sim/profile_env.py` | `results/benchmarks.json`, `results/rl_batched.json`, `results/profile_env.json` |
+| 3 | OpenCV ball tracking: HSV threshold → pixel → world (m) using a 1 m reference stick | `tracking/track.py` | `results/phase3_tracking/tracks/*.csv` |
+| 4 | Calibrate drag Cd and restitution e against the tracks: Warp autodiff + Adam, checked against scipy least squares | `calibration/calibrate.py` | `results/phase4_calibration/calibration.json` |
+| 5 | PPO (Stable-Baselines3) serve returns, trained on the calibrated vs uncalibrated sim | `rl/` | `results/phase5_rl/rl.json` |
+| 6 | Batched RL env (one Warp kernel per step) + CPU/GPU benchmarks + GPU step profile | `rl/batch_env.py`, `sim/benchmark.py`, `sim/profile_env.py` | `results/phase6_batched/benchmarks.json`, `results/phase6_batched/rl_batched.json`, `results/phase6_batched/profile_env.json` |
+| 7 | Behavioral cloning from the PPO expert (open-loop vs closed-loop eval), then PPO fine-tuning vs scratch | `rl/imitate.py` | `results/phase7_imitation/bc.json`, `results/phase7_imitation/bc_finetune.json` |
 
 All constants (court geometry, ball spec, reward weights, PPO settings, benchmark sizes) live in
 `config.py`.
@@ -39,17 +44,17 @@ All constants (court geometry, ball spec, reward weights, PPO settings, benchmar
 Batched 2D physics in Warp: quadratic drag, court bounce, net and paddle contact, one GPU thread
 per env. Side-view demo:
 
-![Phase 1 demo](results/phase1_demo.gif)
+![Phase 1 demo](results/phase1_physics/demo.gif)
 
 ## Phase 4: calibration
 
 The tracked clip is **synthetic**: `tracking/make_synthetic.py` renders a ball whose motion comes
 from a separate "reality" model with effects the Warp sim does not have (backspin lift, a
 restitution that drops with impact speed, bounce friction, perspective). So the fit cannot be
-perfect, as with real footage. The clip is [`results/synthetic.mp4`](results/synthetic.mp4); the
+perfect, as with real footage. The clip is [`results/phase3_tracking/synthetic.mp4`](results/phase3_tracking/synthetic.mp4); the
 tracker's output on it:
 
-![tracked trajectory](results/tracks/synthetic.png)
+![tracked trajectory](results/phase3_tracking/tracks/synthetic.png)
 
 | | Cd | e | trajectory RMSE |
 |---|---|---|---|
@@ -57,7 +62,7 @@ tracker's output on it:
 | calibrated (Warp autodiff + Adam, 2000 iters, 84 s) | **0.678** | **0.650** | **11.2 mm** (−93%) |
 | scipy `least_squares`, same loss (8 s) | 0.653 | 0.648 | 11.4 mm |
 
-![calibration](results/calibration.png)
+![calibration](results/phase4_calibration/calibration.png)
 
 Left: the uncalibrated sim (dashed) bounces too high; the calibrated sim (orange) sits on the
 tracked points. Right: trajectory error over the Adam iterations.
@@ -94,7 +99,7 @@ ball near the bottom of its bounce, so a bounce and a hit often fall in the same
 Each model was evaluated on 1,000 seeded serves (the same serves for every cell), with a
 deterministic policy. Success = % of returns landing in the opponent's half.
 
-**Setup A: 6 single-env processes, 2048 steps each** (`results/rl.json`)
+**Setup A: 6 single-env processes, 2048 steps each** (`results/phase5_rl/rl.json`)
 
 | trained on ↓ / evaluated on → | calibrated sim | uncalibrated sim |
 |---|---|---|
@@ -102,7 +107,7 @@ deterministic policy. Success = % of returns landing in the opponent's half.
 | uncalibrated | **81.2%** (18.8% net) | 100.0% (landing err 0.46 m) |
 
 **Setup B: batched env, 96 envs × 128 steps, 5 training seeds per condition** (same 12,288-step
-rollout, same PPO otherwise; `results/rl_batched.json`). Success % per seed (0–4):
+rollout, same PPO otherwise; `results/phase6_batched/rl_batched.json`). Success % per seed (0–4):
 
 | trained on ↓ / evaluated on → | calibrated sim | uncalibrated sim |
 |---|---|---|
@@ -134,7 +139,7 @@ The 3D render at the top shows this: the seed-0 policies from setup B return the
 serves on the calibrated sim. The calibrated-trained policy lands all three in; the
 uncalibrated-trained one puts all three into the net. The sim is 2D, so the 3D view keeps the ball
 and paddle on the court's center line. Full-resolution video:
-[`results/pickleball_3d.mp4`](results/pickleball_3d.mp4).
+[`results/videos/pickleball_3d.mp4`](results/videos/pickleball_3d.mp4).
 
 ### A reward bug the eval caught
 
@@ -144,8 +149,8 @@ learned to hit every return long. It scored 0% even on its own sim, which would 
 "calibration takes success from 0% to 100%" without the own-sim control. The fix pays the bonus
 only for landing in. A test now checks that every in-court landing beats every out landing, and
 the eval always reports every model on every sim. The runs with the old reward are kept as a record:
-`results/rl_v1.json` and `results/models/ppo_*_v1.*`. They are the `_v1` entries in the training
-section of `results/benchmarks.json`. Like the Phase 5 runs, they predate the `backend` field
+`results/phase5_rl/rl_v1.json` and `results/models/ppo_*_v1.*`. They are the `_v1` entries in the training
+section of `results/phase6_batched/benchmarks.json`. Like the Phase 5 runs, they predate the `backend` field
 and used the subproc setup.
 
 ## Phase 6: batched env and benchmarks
@@ -165,7 +170,7 @@ The physics step itself is one shared `wp.func` used by the RL kernel and by the
 kernel. After the refactor, the calibration trajectory and gradients were bit-identical on CPU and
 GPU.
 
-![benchmarks](results/benchmarks.png)
+![benchmarks](results/phase6_batched/benchmarks.png)
 
 | | N = 1 | 64 | 512 | 4096 |
 |---|---|---|---|---|
@@ -175,7 +180,7 @@ GPU.
 | RL env step, GPU | 1.2 k | 66 k | 398 k | 1.90 M |
 | one-env reference (`rl/env.py`, CPU) | 1.3 k | | | |
 
-GTX 1060 6 GB vs Ryzen 5 2600 (6 cores), Warp 1.19. Full numbers: `results/benchmarks.json`.
+GTX 1060 6 GB vs Ryzen 5 2600 (6 cores), Warp 1.19. Full numbers: `results/phase6_batched/benchmarks.json`.
 
 - **GPU wins on raw physics at large N** (3.6× the CPU at N=4096). Below N≈512 the two tie,
   because launch overhead dominates.
@@ -206,18 +211,97 @@ Python, the numpy reward code, launch calls and waiting on syncs. Two runs, rang
   which confirms the sync claim above, but **host-side Python is the biggest cost** (60–74%).
 - The next lever on the GPU path is moving the reward and done logic into the kernel, so each step
   needs fewer than the current 10–12 copies.
-- Event timing adds overhead, so these wall times sit a little above `results/benchmarks.json`.
+- Event timing adds overhead, so these wall times sit a little above `results/phase6_batched/benchmarks.json`.
 - Nsight Systems 2022.4 was tried first and recorded no kernels with this driver (13.0), so its
   output isn't used.
 
-Last run: `results/profile_env.json`.
+Last run: `results/phase6_batched/profile_env.json`.
+
+## Phase 7: imitation learning, then RL fine-tuning
+
+The recipe: clone an expert from demonstrations (behavioral cloning, BC), check the clone open-loop
+and closed-loop, then fine-tune it with PPO and compare against PPO from scratch. Here the
+"expert" is our own calibrated-sim PPO policy (training seed 0), not human play, and everything
+runs on the calibrated sim.
+
+**Method** (`rl/imitate.py`, settings in `config.py`)
+- **Demos:** the expert's deterministic actions on 1,200 seeded serves, one episode each (every
+  return landed in). The first 1,000 episodes are the training pool and the last 200 are held
+  out, split by episode, since neighbouring steps are near-duplicates. A second set of 1,000
+  episodes uses only *narrow* serves: the slowest third of serve speeds and the lowest third of
+  angles.
+- **Clone:** a fresh SB3 `PPO("MlpPolicy")`. The action mean is fit by MSE on the expert's
+  actions, and the value head by MSE on the demos' discounted returns, with 5,000 Adam steps for
+  every dataset size.
+- **Exploration noise:** MSE leaves `log_std` untouched, and PPO's fresh std of 1 would bury the
+  clone in exploration noise during fine-tuning. So every clone gets `log_std` = −1 (the experts
+  end between −0.7 and −1.6).
+- **Datasets:** sizes were fixed before any run: the first 3, 10, 30, 100 and 1,000 pool
+  episodes, plus the narrow set, with 3 clone seeds each.
+- **Open-loop:** action MSE against the expert on the 200 held-out episodes (21,477 states).
+  Actions lie in [−1, 1]. Predicting the mean action scores 0.193.
+- **On clone states:** run the clone, then ask the expert what it would have done in the states
+  the clone actually visits. This measures compounding error directly. If small mistakes led the
+  clone into unfamiliar states, this error would grow well past the open-loop error.
+- **Closed-loop:** success % on the same 1,000 eval serves as Phase 5.
+
+**BC results** (`results/phase7_imitation/bc.json`)
+
+| demos | open-loop MSE | MSE on clone states | closed-loop success | landing err (m) |
+|---|---|---|---|---|
+| 3 episodes (334 steps) | 2.3–3.4e-5 | 3.4–4.7e-5 | 100, 100, 100 | 0.53–0.61 |
+| 10–1,000 episodes | 1.2–2.2e-5 | 1.3–2.7e-5 | 100 for all 12 clones | 0.53–0.67 |
+| 1,000 narrow-serve episodes | 1.2–1.4e-4 | 1.4e-4 | 100, 99.0, 99.8 | 0.95–1.07 |
+| expert (seed 0) | | | 100 | 0.65 |
+
+- **Cloning didn't break.** All 15 clones trained on the full serve range return 100% of serves,
+  even with 3 demo episodes, and land as accurately as the expert. We expected low open-loop
+  error but worse closed-loop. That didn't happen at any dataset size we tried.
+- **Compounding error is measurable but tiny.** With 3 demo episodes, the error on the clone's
+  own states is 1.4–1.5× its open-loop error. With 1,000 episodes it's 1.03–1.12×. Both are
+  about 4 orders of magnitude below the mean-action baseline.
+- **Narrow demos hurt more than few demos.** Training only on slow, low serves gives 10× the
+  open-loop error on the full serve range, a few returns into the net (99.0% and 99.8% for two
+  of the three seeds), and 0.3–0.4 m worse landing. That's coverage (the train and test serves
+  differ), not compounding.
+- **Why it's easy:** the sim is deterministic, an episode is about 100 control steps, the expert
+  is a smooth MLP, and one episode already sweeps a wide range of ball states. A harder test
+  would need stochastic physics or a noisier, multi-modal expert, such as human demos.
+
+**Fine-tuning vs scratch** (`results/phase7_imitation/bc_finetune.json`; curves in `results/models/ppo_ft_*.json`)
+
+Both arms ran 1M PPO steps on seeds 0–4, with the same settings as Phase 6. Each was evaluated
+on the 1,000 eval serves every 49,152 steps (4 rollouts). The fine-tuned runs all start from the
+1,000-episode clone (BC seed 0), chosen before the BC results came in.
+
+| | steps to ≥ 99% | lowest success after first reaching 99% | final success | final landing err (m) |
+|---|---|---|---|---|
+| BC + PPO | 0, 0, 0, 0, 0 | 100, 96.2, 99.8, 100, 78.9 | 100 × 5 | 0.20, 0.27, 0.26, 0.24, 0.65 (start 0.53) |
+| PPO from scratch | 344k, 393k, 541k, 295k, 442k | 40.7, 100, 0.0, 0.0, 100 | 100 × 5 | 0.55, 0.31, 1.16, 0.17, 0.56 |
+
+- **BC skips the 295k–541k steps scratch PPO needs** to reach expert level (Mann-Whitney U = 0,
+  p = 0.008, the minimum with 5 vs 5). On training wall time, that's 3.3–6.3 min per scratch run,
+  measured with 3 runs in parallel. This doesn't count the 1M-step (~12 min) PPO run that made
+  the expert in the first place. The saving only holds when an expert or demos already exist.
+- **Fine-tuning kept the cloned behaviour.** No BC run collapsed. The worst dip was seed 4's
+  78.9% at one eval, and all 5 recovered to 100%. With SB3's default learning rate, no lower-rate
+  retry was needed.
+- **Scratch runs are less stable after reaching 99%.** Three of five fell back afterwards, two
+  of them to 0% at a later eval. They all ended at 100%, but a run stopped at an unlucky moment
+  would not have.
+- **Fine-tuning improved accuracy.** Landing error went from 0.53 m (clone) to 0.20–0.27 m in 4
+  of 5 seeds. Seed 4 ended at 0.65 m, the same level as the expert, which isn't a clear
+  improvement.
+- **Confound:** the clone starts with std e^−1 ≈ 0.37 and scratch with PPO's default of 1. Some
+  of the stability gap may come from the exploration noise rather than the cloned weights. This
+  wasn't separated.
 
 ## Setup
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate        # Python 3.11
 pip install -r requirements.txt
-pytest                                                 # 24 tests, ~50 s
+pytest                                                 # 26 tests, ~60 s
 ```
 
 `requirements.txt` pins Warp's CUDA 12 build for Windows, because the default wheel needs a Turing+
@@ -229,16 +313,19 @@ torch is the CPU build: PPO's policy is a small MLP, and the training loop runs 
 ```bash
 python -m sim.demo                                   # Phase 1 demo GIF
 python -m tracking.make_synthetic                    # synthetic clip + ground truth
-python -m tracking.track results/synthetic.mp4       # tracked positions
-python -m calibration.calibrate                      # Cd, e -> results/calibration.json
+python -m tracking.track results/phase3_tracking/synthetic.mp4       # tracked positions
+python -m calibration.calibrate                      # Cd, e -> results/phase4_calibration/calibration.json
 python -m rl.train --params calibrated --seed 0      # batched backend, ~12 min on CPU;
 python -m rl.train --params uncalibrated --seed 0    # repeat for seeds 1-4 (config.RL_SEEDS)
-python -m rl.evaluate                                # all seeds -> results/rl_batched.json
+python -m rl.evaluate                                # all seeds -> results/phase6_batched/rl_batched.json
 python -m rl.train --params calibrated --backend subproc     # Phase 5 setup A, ~40 min
-python -m rl.evaluate --backend subproc                      # -> results/rl.json
-python -m sim.benchmark                              # -> results/benchmarks.json / .png
-python -m sim.profile_env                            # GPU step profile -> results/profile_env.json
-python -m rl.render3d                                # 3D video -> results/pickleball_3d.mp4 / .gif
+python -m rl.evaluate --backend subproc                      # -> results/phase5_rl/rl.json
+python -m sim.benchmark                              # -> results/phase6_batched/benchmarks.json / .png
+python -m sim.profile_env                            # GPU step profile -> results/phase6_batched/profile_env.json
+python -m rl.render3d                                # 3D video -> results/videos/pickleball_3d.mp4 / .gif
+python -m rl.imitate bc                              # demos + 18 clones -> results/phase7_imitation/bc.json, ~5 min
+python -m rl.imitate finetune --init bc --seed 0     # ~12 min each; also --init scratch, seeds 0-4
+python -m rl.imitate summary                         # -> results/phase7_imitation/bc_finetune.json
 ```
 
 ## Limits
@@ -248,3 +335,6 @@ python -m rl.render3d                                # 3D video -> results/pickl
   drag/restitution mismatch costs a policy, not transfer to a real court.
 - **5 training seeds per condition (setup B), 1 in setup A.** The other-sim results are bimodal,
   so the share of runs that cope with the other physics (1 of 5 here) is only roughly known.
+- **Phase 7's demos come from our own PPO policy on a deterministic sim.** That's an easy setting
+  for cloning: no compounding error showed up beyond a 1.0–1.5× rise in action error. The
+  fine-tuning speedup excludes the cost of training the expert.
