@@ -5,8 +5,8 @@ Success = a legal return (serve bounced first) that lands in the opponent's half
 Serve i is sample_serves(1, default_rng(RL_EVAL_SEED + i)), exactly what ServeReturnEnv.reset(seed=
 RL_EVAL_SEED + i) draws. All serves run at once in the batched env (equivalent, see tests/test_rl.py).
 Run from the repo root (after training):
-  python -m rl.evaluate                     # batched models, all RL_SEEDS -> results/rl_batched.json
-  python -m rl.evaluate --backend subproc   # Phase 5 models         -> results/rl.json
+  python -m rl.evaluate                     # batched models, all RL_SEEDS -> results/phase6_batched/rl_batched.json
+  python -m rl.evaluate --backend subproc   # Phase 5 models         -> results/phase5_rl/rl.json
 """
 import argparse
 import collections
@@ -94,7 +94,7 @@ def main():
             "mann_whitney_u": float(test.statistic), "p_two_sided": float(test.pvalue)}
         print(f"on the calibrated sim: calibrated-trained beats uncalibrated-trained by "
               f"{np.mean(a) - np.mean(b):.1f} pts, Mann-Whitney U = {test.statistic:.0f}, p = {test.pvalue:.3f}")
-    out = "results/rl.json" if args.backend == "subproc" else "results/rl_batched.json"
+    out = "results/phase5_rl/rl.json" if args.backend == "subproc" else "results/phase6_batched/rl_batched.json"
     with open(out, "w") as f:
         json.dump(results, f, indent=2)
     print(f"saved {out}")

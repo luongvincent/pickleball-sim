@@ -21,8 +21,8 @@ measures what calibrating Cd and e buys, not what fixing the start state buys.
 
 Run from the repo root:
   python -m calibration.calibrate                          # synthetic clip, compares to the known truth
-  python -m calibration.calibrate results/tracks/a.csv ... # your tracked clips
-Outputs: results/calibration.json, results/calibration.png
+  python -m calibration.calibrate results/phase3_tracking/tracks/a.csv ... # your tracked clips
+Outputs: results/phase4_calibration/calibration.json, results/phase4_calibration/calibration.png
 """
 import argparse
 import json
@@ -219,7 +219,7 @@ def main():
     ap.add_argument("--device", default=None)
     args = ap.parse_args()
     synthetic = not args.tracks
-    paths = args.tracks or ["results/tracks/synthetic.csv"]
+    paths = args.tracks or ["results/phase3_tracking/tracks/synthetic.csv"]
 
     wp.config.quiet = True
     wp.init()
@@ -276,8 +276,8 @@ def main():
             "lift_cl": cfg.SYNTH_LIFT_CL, "bounce_vx_keep": cfg.SYNTH_BOUNCE_VX_KEEP,
             "perspective_scale": cfg.SYNTH_PERSPECTIVE}
 
-    os.makedirs("results", exist_ok=True)
-    with open("results/calibration.json", "w") as f:
+    os.makedirs("results/phase4_calibration", exist_ok=True)
+    with open("results/phase4_calibration/calibration.json", "w") as f:
         json.dump(result, f, indent=2)
     print(json.dumps(result, indent=2))
     plot(sim, tracks, theta_before, theta_gd, hist_gd)
@@ -302,8 +302,8 @@ def plot(sim, tracks, theta_before, theta_gd, hist_gd):
     b.set_xlabel("Adam iteration"); b.set_ylabel("RMSE (mm)")
     b.set_title("Warp autodiff gradient descent (Cd, e, start states)")
     fig.tight_layout()
-    fig.savefig("results/calibration.png", dpi=120)
-    print("saved results/calibration.json and results/calibration.png")
+    fig.savefig("results/phase4_calibration/calibration.png", dpi=120)
+    print("saved results/phase4_calibration/calibration.json and results/phase4_calibration/calibration.png")
 
 
 if __name__ == "__main__":

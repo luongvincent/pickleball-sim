@@ -20,7 +20,7 @@ bigger/smaller and moves too fast/slow: that's a perspective error this doesn't 
 Run from the repo root:
   python -m tracking.track VIDEO [--length 1.0] [--fps 240] [--clicks u0,v0,u1,v1]
 Without --clicks, a window opens on frame 1: click the left stick end, then the right one.
-Output: results/tracks/<video name>.csv (+ a .png plot).
+Output: results/phase3_tracking/tracks/<video name>.csv (+ a .png plot).
 """
 import argparse
 import os
@@ -143,7 +143,7 @@ def main():
     rows, clicks, fps = track_video(args.video, clicks, args.length, args.fps)
     if fps < 100:
         print(f"WARNING: fps = {fps:.0f}. If this is slow-mo, pass the capture rate with --fps.")
-    out = args.out or os.path.join("results", "tracks",
+    out = args.out or os.path.join("results", "phase3_tracking", "tracks",
                                    os.path.splitext(os.path.basename(args.video))[0] + ".csv")
     save(rows, out)
     print(f"fps={fps:.1f}  detections={len(rows)}  "

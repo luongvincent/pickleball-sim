@@ -90,7 +90,7 @@ SYNTH_DURATION = 1.6           # seconds
 CALIB_ITERS = 2000
 CALIB_LR = (0.02, 0.0005)      # learning rate, decayed exponentially from first to second value
 CALIB_INIT_SAMPLES = 12        # samples used to estimate each track's start position/velocity
-# Phase 4 result (Warp + Adam on the synthetic clip), copied from results/calibration.json.
+# Phase 4 result (Warp + Adam on the synthetic clip), copied from results/phase4_calibration/calibration.json.
 DRAG_CD_CALIB = 0.6775862339989698
 RESTITUTION_CALIB = 0.6502935072555154
 
@@ -115,7 +115,7 @@ RL_OBS_VEL_SCALE = 0.05        # obs = velocity * this (m/s -> ~-1..1)
 RL_N_ENVS = 6                  # subproc backend: one worker process each (6 cores here)
 # Batched backend (rl/batch_env.py, the default). Same 12,288-step rollout as 6 x 2048, so PPO sees
 # the same amount of data per update. CPU beats GPU here up to N ~ 4096: at small N the GPU's
-# per-step sync + host copies cost more than the kernel (see results/benchmarks.json).
+# per-step sync + host copies cost more than the kernel (see results/phase6_batched/benchmarks.json).
 RL_BATCH_N_ENVS = 96
 RL_BATCH_N_STEPS = 128
 RL_BATCH_DEVICE = "cpu"

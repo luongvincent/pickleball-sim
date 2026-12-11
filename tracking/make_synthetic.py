@@ -13,7 +13,7 @@ The scene mimics what you'll film: fixed camera, side view, a 1 m stick lying on
 pixel noise, and lossy mp4 compression.
 
 Run from the repo root:  python -m tracking.make_synthetic
-Outputs: results/synthetic.mp4 and results/synthetic_truth.csv (t, x, y in meters, true positions).
+Outputs: results/phase3_tracking/synthetic.mp4 and results/phase3_tracking/synthetic_truth.csv (t, x, y in meters, true positions).
 """
 import os
 
@@ -88,7 +88,7 @@ def render(truth, path, perspective, seed=0):
     out.release()
 
 
-def make(video_path="results/synthetic.mp4", truth_path="results/synthetic_truth.csv",
+def make(video_path="results/phase3_tracking/synthetic.mp4", truth_path="results/phase3_tracking/synthetic_truth.csv",
          perspective=cfg.SYNTH_PERSPECTIVE):
     os.makedirs(os.path.dirname(video_path) or ".", exist_ok=True)
     truth = simulate_reality()
@@ -100,6 +100,6 @@ def make(video_path="results/synthetic.mp4", truth_path="results/synthetic_truth
 if __name__ == "__main__":
     make()
     clicks = stick_clicks()
-    print("saved results/synthetic.mp4 and results/synthetic_truth.csv")
+    print("saved results/phase3_tracking/synthetic.mp4 and results/phase3_tracking/synthetic_truth.csv")
     print(f"stick ends in pixels (for --clicks): {clicks[0][0]:.0f},{clicks[0][1]:.0f},"
           f"{clicks[1][0]:.0f},{clicks[1][1]:.0f}")

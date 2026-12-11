@@ -4,10 +4,10 @@ Uses Warp's CUDA activity timing (wp.timing_begin/timing_end, CUDA events per ke
 Nsight Systems 2022.4 could not trace this setup (driver 13.0): it recorded no kernels.
 GPU times are measured on the device; "host" is wall time minus kernel and copy time (Python, numpy
 rewards, launch and sync overhead). Event timing adds some overhead, so wall times run a little
-above results/benchmarks.json.
+above results/phase6_batched/benchmarks.json.
 
 Run from the repo root:  python -m sim.profile_env
-Output: results/profile_env.json
+Output: results/phase6_batched/profile_env.json
 """
 import json
 import time
@@ -55,7 +55,7 @@ def main():
         print(f"N={n:>4}: {w:.3f} ms/step | kernel {r['kernel_ms_per_step']/w:5.1%}  "
               f"copies {r['copy_ms_per_step']/w:5.1%} ({r['copies_per_step']:.0f}/step)  "
               f"host {r['host_ms_per_step']/w:5.1%} | copies/kernel {r['copy_ms_per_step']/r['kernel_ms_per_step']:.1f}x")
-    with open("results/profile_env.json", "w") as f:
+    with open("results/phase6_batched/profile_env.json", "w") as f:
         json.dump(out, f, indent=2)
 
 

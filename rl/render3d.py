@@ -1,4 +1,4 @@
-"""3D video of trained policies returning serves: python -m rl.render3d -> results/pickleball_3d.mp4 (+ .gif preview)
+"""3D video of trained policies returning serves: python -m rl.render3d -> results/videos/pickleball_3d.mp4 (+ .gif preview)
 
 Both policies play the same serves on the calibrated sim: first the one trained on calibrated
 physics, then the one trained on uncalibrated physics. The sim is 2D (side view), so the ball
@@ -142,10 +142,10 @@ def main():
             print(f"{params} serve {n}: {outcome} ({len(log)} ms)")
             clips.append((head, f"Serve {n} of {len(cfg.RENDER_SERVE_SEEDS)}, played on the calibrated sim "
                                 f"(Cd {cfg.DRAG_CD_CALIB:.3f}, e {cfg.RESTITUTION_CALIB:.3f})", log, outcome))
-    path = "results/pickleball_3d.mp4"
+    path = "results/videos/pickleball_3d.mp4"
     render(clips, path)
-    to_gif(path, "results/pickleball_3d.gif")
-    print("wrote", path, "and results/pickleball_3d.gif")
+    to_gif(path, "results/videos/pickleball_3d.gif")
+    print("wrote", path, "and results/videos/pickleball_3d.gif")
 
 
 if __name__ == "__main__":

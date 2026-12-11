@@ -2,3 +2,11 @@
 __pycache__/
 .pytest_cache/
 CLAUDE.md
+
+results/phase6_batched/profile/
+results/phase7_imitation/logs/
+results/phase8_rally/opponent_table.npz
+results/phase8_rally/logs/
+
+# AI planning docs
+docs/superpowers/

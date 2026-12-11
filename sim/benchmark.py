@@ -9,7 +9,7 @@ wp.synchronize() around the timed region (GPU launches are asynchronous):
 Also copies the PPO training wall times from results/models/*.json, if present.
 
 Run from the repo root:  python -m sim.benchmark
-Outputs: results/benchmarks.json, results/benchmarks.png
+Outputs: results/phase6_batched/benchmarks.json, results/phase6_batched/benchmarks.png
 """
 import glob
 import json
@@ -129,10 +129,10 @@ def main():
             m = json.load(f)
         res["training"][path.split("/")[-1].split("\\")[-1][:-5]] = {
             k: m.get(k) for k in ("backend", "params", "timesteps", "n_envs", "wall_s")}
-    with open("results/benchmarks.json", "w") as f:
+    with open("results/phase6_batched/benchmarks.json", "w") as f:
         json.dump(res, f, indent=2)
-    plot(res, "results/benchmarks.png")
-    print("saved results/benchmarks.json, results/benchmarks.png")
+    plot(res, "results/phase6_batched/benchmarks.png")
+    print("saved results/phase6_batched/benchmarks.json, results/phase6_batched/benchmarks.png")
 
 
 if __name__ == "__main__":

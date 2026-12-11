@@ -84,9 +84,9 @@ def animate(ball, pad, ang, show):
 
     frames = range(0, len(ball), 2)  # every other control step -> 50 fps GIF
     anim = FuncAnimation(fig, frame, frames=frames, blit=False)
-    os.makedirs("results", exist_ok=True)
-    anim.save("results/phase1_demo.gif", writer=PillowWriter(fps=50))
-    print("saved results/phase1_demo.gif")
+    os.makedirs("results/phase1_physics", exist_ok=True)
+    anim.save("results/phase1_physics/demo.gif", writer=PillowWriter(fps=50))
+    print("saved results/phase1_physics/demo.gif")
     if show:
         plt.show()
 
