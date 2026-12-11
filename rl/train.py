@@ -3,6 +3,7 @@
 Run from the repo root:
   python -m rl.train --params calibrated [--seed 1]          # batched env (default, fast)
   python -m rl.train --params uncalibrated --backend subproc # Phase 5 setup: 6 x 1-env processes
+  python -m rl.train --env rally --seed 0                    # Phase 8 rally (calibrated sim, spin)
 Outputs: results/models/ppo_<params>[_batched_s<seed>].zip and .json (timesteps, wall time, Cd/e).
 The subproc backend writes the unsuffixed names, which hold the Phase 5 results.
 """
@@ -15,9 +16,12 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.env_util import make_vec_env
 from stable_baselines3.common.vec_env import SubprocVecEnv, VecMonitor
 
+import torch
+
 import config as cfg
 from rl.batch_env import BatchServeEnv
 from rl.env import ServeReturnEnv
+from rl.rally_env import RallyEnv
 
 PARAMS = {"calibrated": (cfg.DRAG_CD_CALIB, cfg.RESTITUTION_CALIB),
           "uncalibrated": (cfg.DRAG_CD_INIT, cfg.RESTITUTION_INIT)}
@@ -30,11 +34,19 @@ def model_path(params, backend, seed=cfg.RL_SEED):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--params", choices=PARAMS, required=True)
+    ap.add_argument("--env", choices=["serve", "rally"], default="serve")
+    ap.add_argument("--params", choices=PARAMS, help="serve env only (rally is always calibrated)")
     ap.add_argument("--backend", choices=["batched", "subproc"], default="batched")
     ap.add_argument("--timesteps", type=int, default=cfg.RL_TIMESTEPS)
     ap.add_argument("--seed", type=int, default=cfg.RL_SEED, help="batched backend only")
+    ap.add_argument("--threads", type=int, default=None, help="torch threads, for parallel runs")
     args = ap.parse_args()
+    if args.threads:
+        torch.set_num_threads(args.threads)
+    if args.env == "rally":
+        return train_rally(args)
+    if args.params is None:
+        ap.error("--params is required for the serve env")
     cd, e = PARAMS[args.params]
     seed = args.seed if args.backend == "batched" else cfg.RL_SEED
 
@@ -62,6 +74,22 @@ def main():
                    "seed": seed,
                    "timesteps": model.num_timesteps, "n_envs": n_envs, "n_steps": n_steps,
                    "wall_s": wall}, f, indent=2)
+    print(f"saved {path}.zip  ({wall / 60:.1f} min)")
+
+
+def train_rally(args):
+    """Phase 8: PPO in the rally env, same settings as the batched serve runs."""
+    venv = VecMonitor(RallyEnv(cfg.RL_BATCH_N_ENVS, device=cfg.RL_BATCH_DEVICE, seed=args.seed))
+    model = PPO("MlpPolicy", venv, n_steps=cfg.RL_BATCH_N_STEPS, seed=args.seed, device="cpu", verbose=1)
+    t0 = time.perf_counter()
+    model.learn(total_timesteps=args.timesteps)
+    wall = time.perf_counter() - t0
+    path = f"results/models/ppo_rally_s{args.seed}"
+    model.save(path)
+    with open(path + ".json", "w") as f:
+        json.dump({"env": "rally", "drag_cd": cfg.DRAG_CD_CALIB, "restitution": cfg.RESTITUTION_CALIB,
+                   "seed": args.seed, "timesteps": model.num_timesteps, "n_envs": cfg.RL_BATCH_N_ENVS,
+                   "n_steps": cfg.RL_BATCH_N_STEPS, "wall_s": wall}, f, indent=2)
     print(f"saved {path}.zip  ({wall / 60:.1f} min)")
 
 
